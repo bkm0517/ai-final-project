@@ -1,5 +1,6 @@
 import pytest
 
+from gui import 결과_문자열
 from main import 읽기, 정제
 
 
@@ -10,6 +11,7 @@ def _설정():
         "분류열": "구분",
         "수치열": "시간",
         "최댓값": 24,
+        "단위": "시간",
     }
 
 
@@ -53,3 +55,11 @@ def test_수면구간은_계산하고_잘못된_시각은_버린다():
 def test_없는_csv는_파일오류를_발생시킨다(tmp_path):
     with pytest.raises(FileNotFoundError):
         읽기(tmp_path / "없는.csv")
+
+
+def test_화면_결과에_요약과_통계가_표시된다():
+    결과 = 결과_문자열([_행("23:30~05:30")], _설정())
+
+    assert "=== 수면기록 분석 ===" in 결과
+    assert "분석할 행 수: 1" in 결과
+    assert "전체 평균: 6.0 시간" in 결과
